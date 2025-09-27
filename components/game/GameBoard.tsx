@@ -35,11 +35,7 @@ export function GameBoard({ gameState, players, currentPlayerId }: GameBoardProp
       return playerPos === index
     })
     
-    // Find players at start (position -1)
-    const playersAtStart = players.filter(player => {
-      const playerPos = gameState?.positions?.[player.user_id]
-      return playerPos === -1
-    })
+    // Note: playersAtStart handled separately in Start area
     
     return {
       index,
@@ -109,7 +105,7 @@ export function GameBoard({ gameState, players, currentPlayerId }: GameBoardProp
         {players.filter(player => {
           const playerPos = gameState?.positions?.[player.user_id]
           return playerPos === -1
-        }).map((player, index) => (
+        }).map((player) => (
           <div
             key={player.id}
             className={cn(

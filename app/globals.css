@@ -66,3 +66,21 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Player Colors for Game Pieces */
+.bg-red-500 { background-color: #ef4444 !important; }
+.bg-blue-500 { background-color: #3b82f6 !important; }
+.bg-green-500 { background-color: #22c55e !important; }
+.bg-yellow-500 { background-color: #eab308 !important; }
+.border-red-700 { border-color: #b91c1c !important; }
+.border-blue-700 { border-color: #1d4ed8 !important; }
+.border-green-700 { border-color: #15803d !important; }
+.border-yellow-700 { border-color: #a16207 !important; }
+.border-red-600 { border-color: #dc2626 !important; }
+.border-blue-600 { border-color: #2563eb !important; }
+.border-green-600 { border-color: #16a34a !important; }
+.border-yellow-600 { border-color: #ca8a04 !important; }
+.border-l-red-500 { border-left-color: #ef4444 !important; }
+.border-l-blue-500 { border-left-color: #3b82f6 !important; }
+.border-l-green-500 { border-left-color: #22c55e !important; }
+.border-l-yellow-500 { border-left-color: #eab308 !important; }
