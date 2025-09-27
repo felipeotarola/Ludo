@@ -7,6 +7,8 @@ import { Dice1, Dice2, Dice3, Dice4, Dice5, Dice6, Play, Users } from 'lucide-re
 import { cn } from '@/lib/utils'
 import type { GameState, Player } from '@/lib/types/database'
 import { useGameActions } from '@/lib/hooks/useGame'
+import { useToast } from '@/components/ui/toast'
+import { LoadingSpinner } from '@/components/ui/loading'
 
 interface GameControlsProps {
   gameId: string
@@ -34,6 +36,7 @@ export function GameControls({
 }: GameControlsProps) {
   const [message, setMessage] = useState('')
   const { rollDice, makeMove, actionLoading } = useGameActions(gameId)
+  const { toast } = useToast()
 
   const isMyTurn = currentPlayerId === currentUserId
   const lastRoll = gameState?.lastRoll
@@ -43,11 +46,15 @@ export function GameControls({
   const handleRollDice = async () => {
     const result = await rollDice()
     if (result.success && result.roll) {
-      setMessage(`You rolled ${result.roll}!`)
-      if (result.roll === 6) {
-        setMessage(prev => prev + ' You get another turn!')
-      }
+      const message = `You rolled ${result.roll}!${result.roll === 6 ? ' You get another turn!' : ''}`
+      toast({ 
+        type: 'success', 
+        title: `🎲 Rolled ${result.roll}!`, 
+        description: result.roll === 6 ? 'You get another turn!' : undefined 
+      })
+      setMessage(message)
     } else {
+      toast({ type: 'error', title: 'Failed to roll dice', description: result.error })
       setMessage(result.error || 'Failed to roll dice')
     }
     // Clear message after 3 seconds
@@ -58,13 +65,32 @@ export function GameControls({
     const result = await makeMove()
     if (result.success) {
       let msg = 'message' in result ? result.message : 'Move completed'
+      
       if ('game_finished' in result && result.game_finished) {
+        toast({ 
+          type: 'success', 
+          title: '🎉 Congratulations!', 
+          description: 'You won the game!',
+          duration: 10000 
+        })
         msg = '🎉 Congratulations! You won! 🎉'
       } else if ('next_turn' in result && result.next_turn) {
+        toast({ 
+          type: 'info', 
+          title: '🎲 Bonus Turn!', 
+          description: 'You rolled a 6 - roll again!' 
+        })
         msg += ' Roll again!'
+      } else {
+        toast({ 
+          type: 'success', 
+          title: '✅ Move completed', 
+          description: msg 
+        })
       }
       setMessage(msg)
     } else {
+      toast({ type: 'error', title: 'Failed to make move', description: result.error })
       setMessage(result.error || 'Failed to make move')
     }
     // Clear message after 3 seconds
@@ -157,7 +183,7 @@ export function GameControls({
                 >
                   {actionLoading === 'roll' ? (
                     <div className="flex items-center gap-2">
-                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      <LoadingSpinner size="sm" className="text-white" />
                       Rolling...
                     </div>
                   ) : lastRoll ? (
@@ -180,7 +206,7 @@ export function GameControls({
                 >
                   {actionLoading === 'move' ? (
                     <div className="flex items-center gap-2">
-                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      <LoadingSpinner size="sm" className="text-white" />
                       Moving...
                     </div>
                   ) : !lastRoll ? (

@@ -10,6 +10,7 @@ import { Plus, Users, Copy, Check } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { PlayerColor } from '@/lib/types/database'
 import { useGameActions } from '@/lib/hooks/useGame'
+import { LoadingSpinner } from '@/components/ui/loading'
 
 interface LobbyProps {
   onGameCreated?: (gameId: string, gameCode: string) => void
@@ -141,7 +142,7 @@ export function Lobby({ onGameCreated, onGameJoined }: LobbyProps) {
               >
                 {actionLoading === 'create' ? (
                   <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    <LoadingSpinner size="sm" className="text-white" />
                     Creating Game...
                   </div>
                 ) : (
@@ -265,7 +266,7 @@ export function Lobby({ onGameCreated, onGameJoined }: LobbyProps) {
             >
               {actionLoading === 'join' ? (
                 <div className="flex items-center gap-2">
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <LoadingSpinner size="sm" className="text-white" />
                   Joining Game...
                 </div>
               ) : (

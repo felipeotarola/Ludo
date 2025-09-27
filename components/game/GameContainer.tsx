@@ -9,14 +9,15 @@ import { Lobby } from './Lobby'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { FullPageLoading } from '../ui/loading'
 import { ArrowLeft, Copy, Check, Share2 } from 'lucide-react'
 import { useGameState, useGameActions, useCurrentUser } from '@/lib/hooks/useGame'
 import type { GameState } from '@/lib/types/database'
-// Simple toast replacement for now
-const toast = {
-  success: (message: string) => alert(`✅ ${message}`),
-  error: (message: string) => alert(`❌ ${message}`)
-}
+import { useToast } from '@/components/ui/toast'
+import { ErrorBoundary } from '@/components/ui/error-boundary'
+import { ConnectionStatus } from '@/components/ui/connection-status'
+import { GameStats } from './GameStats'
+import { GameHistory } from './GameHistory'
 
 export function GameContainer() {
   const router = useRouter()
@@ -29,6 +30,7 @@ export function GameContainer() {
   const { user } = useCurrentUser()
   const { game, loading, error } = useGameState(gameId)
   const { toggleReady, startGame } = useGameActions(gameId)
+  const { toast } = useToast()
 
   // Set game ID when we have a code
   useEffect(() => {
@@ -57,16 +59,16 @@ export function GameContainer() {
 
     const result = await toggleReady(!myPlayer.ready)
     if (!result.success) {
-      toast.error(result.error || 'Failed to update ready status')
+      toast({ type: 'error', title: 'Failed to update ready status', description: result.error })
     }
   }
 
   const handleStartGame = async () => {
     const result = await startGame()
     if (result.success) {
-      toast.success('Game started!')
+      toast({ type: 'success', title: 'Game started!' })
     } else {
-      toast.error(result.error || 'Failed to start game')
+      toast({ type: 'error', title: 'Failed to start game', description: result.error })
     }
   }
 
@@ -76,7 +78,7 @@ export function GameContainer() {
       await navigator.clipboard.writeText(url)
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
-      toast.success('Game link copied!')
+      toast({ type: 'success', title: 'Game link copied!' })
     }
   }
 
@@ -91,14 +93,7 @@ export function GameContainer() {
 
   // Loading state
   if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center">
-          <div className="w-8 h-8 border-2 border-gray-300 border-t-blue-600 rounded-full animate-spin mx-auto mb-4" />
-          <div className="text-gray-600">Loading game...</div>
-        </div>
-      </div>
-    )
+    return <FullPageLoading text="Loading game..." />
   }
 
   // Error state
@@ -133,6 +128,9 @@ export function GameContainer() {
 
   return (
     <div className="container mx-auto px-4 py-6">
+      {/* Connection Status */}
+      <ConnectionStatus />
+
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-4">
@@ -196,8 +194,17 @@ export function GameContainer() {
       ) : (
         /* Game View */
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-          {/* Game Board */}
-          <div className="xl:col-span-2">
+          {/* Game Board */}  
+          <div className="xl:col-span-2 space-y-6">
+            {/* Game Statistics */}
+            <GameStats
+              gameState={gameState}
+              players={game.players}
+              currentTurn={game.turn}
+              currentPlayerId={game.current_player}
+              gameStartTime={game.created_at}
+            />
+            
             <Card>
               <CardContent className="pt-6">
                 <GameBoard
@@ -226,6 +233,11 @@ export function GameContainer() {
               currentPlayerId={game.current_player || undefined}
               currentUserId={user?.id}
               gameStatus={game.status}
+            />
+            
+            <GameHistory
+              gameId={game.id}
+              players={game.players}
             />
           </div>
         </div>

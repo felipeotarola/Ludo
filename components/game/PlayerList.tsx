@@ -7,6 +7,8 @@ import { Users, Crown, MapPin, Zap } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import type { GameState, Player } from '@/lib/types/database'
 import { useGamePresence } from '@/lib/hooks/useGame'
+import { LoadingSpinner } from '@/components/ui/loading'
+import { ConnectionIndicator } from '@/components/ui/connection-status'
 
 interface PlayerListProps {
   gameId: string
@@ -55,18 +57,21 @@ export function PlayerList({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Users className="w-5 h-5" />
-          Players ({players.length}/4)
-          {gameStatus === 'lobby' && (
-            <Badge variant="outline">Lobby</Badge>
-          )}
-          {gameStatus === 'active' && (
-            <Badge variant="default">Playing</Badge>
-          )}
-          {gameStatus === 'finished' && (
-            <Badge variant="secondary">Finished</Badge>
-          )}
+        <CardTitle className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Users className="w-5 h-5" />
+            Players ({players.length}/4)
+            {gameStatus === 'lobby' && (
+              <Badge variant="outline">Lobby</Badge>
+            )}
+            {gameStatus === 'active' && (
+              <Badge variant="default">Playing</Badge>
+            )}
+            {gameStatus === 'finished' && (
+              <Badge variant="secondary">Finished</Badge>
+            )}
+          </div>
+          <ConnectionIndicator />
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
