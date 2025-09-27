@@ -34,6 +34,9 @@ yarn-error.log*
 .env*.local
 .env
 
+# vscode settings with API keys
+.vscode/mcp.json
+
 # vercel
 .vercel
 
